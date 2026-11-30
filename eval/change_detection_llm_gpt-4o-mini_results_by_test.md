@@ -1,4 +1,4 @@
-# Change detection: LLM (gpt-4o-mini, results_by_test), run 1
+# Change detection: gpt-4o-mini, by test, run 1
 
 Scored against the 15 changes built into the synthetic patients' stories (`data/synthetic/ground_truth/events.csv`).
 

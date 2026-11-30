@@ -1,0 +1,14 @@
+{
+  "doc_id": "P003-run2",
+  "model": "medgemma:4b",
+  "usage": {
+    "input_tokens": 1890,
+    "output_tokens": 4096,
+    "seconds": 188.5,
+    "answer_start": "{\n  \"findings\": [\n    {\n      \"doc_id\": \"P003-LAB-2024-02-12\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 6.1,\n      \"previous\": null,\n      \"detail\": \"Cholesterol is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P003-LAB-2024-02-12\",\n      \"test_code\": \"LDL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 4.0,\n      \"previous\": null,\n      \"detail\": \"LDL cholesterol is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P003-LAB-2024-02-12\",\n      \"test_code\": \"FT4\",\n      \"kind\": \"out_of_range\",\n      \"value\": 9.0,\n      \"previous\": null,\n      \"detail\": \"FT4 is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P003-LAB-2024-02-12\",\n      \"test_code\": \"TSH\",\n      \"kind\": \"out_of_range\",\n      \"value\": 9.68,\n      \"previous\": null,\n      \"detail\": \"TSH is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P003-LAB-2024-04-10\",\n      \"test_code\": \"FT4\",\n      \"kind\": \"after_medicine\",\n      \"value\": 11.2,\n      \"previous\": 9.0,\n      \"detail\": \"FT4 increased after Levothyroxine was started.\"\n    },\n    {\n      \"doc_id\": \"P003-LAB-2024-06-14\",\n      \"test_code\": \"FT4\",\n      \"kind\": \"after_medicine\",\n      \"value\": 12.7,\n      \"previous\": 11.2,\n      \"detail\": \"FT4 increased after Levothyroxine was started.\"\n    },\n    {\n      \"doc_id\": \"P003-LAB-2024-09-15\",\n      \"test_code\": \"FT4\",\n      \"kind\": \"after_medicine\",\n      \"value\": 15.2,\n      \"previous\": 12.7,\n      \"detail\": \"FT4 increased after Levothyroxine was starte",
+    "failed": "medgemma:4b hit the 4096-token answer limit; answer incomplete"
+  },
+  "report": {
+    "findings": []
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "doc_id": "P001-run3",
+  "model": "medgemma:4b",
+  "usage": {
+    "input_tokens": 5239,
+    "output_tokens": 4096,
+    "seconds": 214.7,
+    "answer_start": "{\n  \"findings\": [\n    {\n      \"doc_id\": \"P001-LAB-2024-07-01\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 5.6,\n      \"previous\": 5.4,\n      \"detail\": \"CHOL is outside the normal range (5.4-6.0 mmol/L).\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-07-07\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"sudden_change\",\n      \"value\": 4.2,\n      \"previous\": 5.6,\n      \"detail\": \"CHOL has changed significantly (5.6 to 4.2 mmol/L).\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2026-04-01\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"after_medicine\",\n      \"value\": 4.2,\n      \"previous\": 4.2,\n      \"detail\": \"CHOL has changed after Metformin was started.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-01-02\",\n      \"test_code\": \"CREAT\",\n      \"kind\": \"after_medicine\",\n      \"value\": 139,\n      \"previous\": 111,\n      \"detail\": \"CREAT has changed after Empagliflozin was started.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-07-07\",\n      \"test_code\": \"EGFR\",\n      \"kind\": \"after_medicine\",\n      \"value\": 62,\n      \"previous\": 64,\n      \"detail\": \"EGFR has changed after Empagliflozin was started.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-09-29\",\n      \"test_code\": \"EGFR\",\n      \"kind\": \"after_medicine\",\n      \"value\": 58,\n      \"previous\": 62,\n      \"detail\": \"EGFR has changed after Empagliflozin was started.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-12-29\",\n      \"test_code\": \"EGFR\",\n      \"kind\": \"after_medicine\",\n      \"value\": 58,\n      \"previous\": 58,\n      \"deta",
+    "failed": "medgemma:4b hit the 4096-token answer limit; answer incomplete"
+  },
+  "report": {
+    "findings": []
+  }
+}

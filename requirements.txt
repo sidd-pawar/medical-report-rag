@@ -4,3 +4,4 @@ pydantic
 pypdf
 reportlab
 pytest
+ollama

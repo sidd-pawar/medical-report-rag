@@ -1,0 +1,14 @@
+{
+  "doc_id": "P001-run1",
+  "model": "medgemma:4b",
+  "usage": {
+    "input_tokens": 4277,
+    "output_tokens": 4096,
+    "seconds": 163.6,
+    "answer_start": "{\n  \"findings\": [\n    {\n      \"doc_id\": \"P001-LAB-2024-07-01\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 5.6,\n      \"previous\": 5.4,\n      \"detail\": \"Cholesterol is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-07-07\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 4.2,\n      \"previous\": 5.6,\n      \"detail\": \"Cholesterol is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2026-04-01\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 4.2,\n      \"previous\": 4.2,\n      \"detail\": \"Cholesterol is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-01-02\",\n      \"test_code\": \"CREAT\",\n      \"kind\": \"out_of_range\",\n      \"value\": 139,\n      \"previous\": 99,\n      \"detail\": \"Creatinine is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-07-07\",\n      \"test_code\": \"CREAT\",\n      \"kind\": \"out_of_range\",\n      \"value\": 111,\n      \"previous\": 139,\n      \"detail\": \"Creatinine is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-09-29\",\n      \"test_code\": \"CREAT\",\n      \"kind\": \"out_of_range\",\n      \"value\": 116,\n      \"previous\": 111,\n      \"detail\": \"Creatinine is outside the normal range.\"\n    },\n    {\n      \"doc_id\": \"P001-LAB-2025-12-29\",\n      \"test_code\": \"CREAT\",\n      \"kind\": \"out_of_range\",\n      \"value\": 120,\n      \"previous\": 116,\n      \"detail\": \"Creatinine is outside the normal range.\"\n    },\n    {\n",
+    "failed": "medgemma:4b hit the 4096-token answer limit; answer incomplete"
+  },
+  "report": {
+    "findings": []
+  }
+}

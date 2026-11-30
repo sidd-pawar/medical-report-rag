@@ -35,7 +35,7 @@ from pydantic import BaseModel, Field
 
 from .config import CHAT_MODEL
 from .extraction import TestCode
-from .llm import Parser, cached_parse, make_openai_parser
+from .llm import Parser, cached_parse, make_openai_parser, make_ollama_parser, AnswerCutOff
 from .parsing import ParsedDocument
 from .synthetic.catalog import TESTS
 from .trends import Finding, build_histories
@@ -175,7 +175,8 @@ def build_patient_input(patient_id: str, result_rows: list[dict], medication_cha
 # =============================================================================
 
 def detect_changes_llm(patient_id: str, text: str, cache_dir: Path, run: int = 1,
-                       parser: Parser | None = None, model: str = CHAT_MODEL) -> list[Finding]:
+                       parser: Parser | None = None, model: str = CHAT_MODEL,
+                       backend: Literal["openai", "ollama"] = "openai") -> list[Finding]:
     """
     Ask the LLM for one patient's important changes.
 
@@ -185,19 +186,41 @@ def detect_changes_llm(patient_id: str, text: str, cache_dir: Path, run: int = 1
         cache_dir:  Folder for this variant's answers, e.g. llm_cache/changes/gpt-4o-mini_results.
         run:        Run number (1, 2, 3...). Each run is cached separately, so we can
                     measure consistency, and re-running the script costs nothing.
-        parser:     The function that calls the LLM. None = OpenAI (only created if needed).
-        model:      Model name, stored in the cache file.
+        parser:     The function that calls the LLM. None = create one for `backend`
+                    (only if the answer isn't cached). Tests pass a fake one.
+        model:      Model name, e.g. "gpt-4o-mini" or "medgemma:4b". Stored in the cache file.
+        backend:    "openai" (cloud, needs the API key) or "ollama" (runs on this computer).
 
     Returns:
         trends.Finding objects (rule = the LLM's "kind"), ready for evaluate_changes().
         Includes worth_noting findings; split them off with MAIN_KINDS before scoring.
     """
+    
+    def make_parser() -> Parser:
+        """Pick the LLM to call. Only runs if the answer isn't already cached."""
+        if parser is not None:
+            return parser
+        if backend == "openai":
+            return make_openai_parser(LLMFindings, INSTRUCTIONS, model)
+
+        local = make_ollama_parser(LLMFindings, INSTRUCTIONS, model)
+
+        def local_or_failed(text: str) -> tuple[LLMFindings, dict]:
+            """
+            Call the local model. If its answer was cut off, record that as a failed
+            answer with no findings (what a real app could show: nothing), with the
+            reason saved in the cache, instead of crashing the whole experiment.
+            """
+            try:
+                return local(text)
+            except AnswerCutOff as error:
+                return LLMFindings(findings=[]), {**error.usage, "failed": str(error)}
+
+        return local_or_failed
+
     # Cache file name e.g. "P001-run2.json" (cached_parse treats it like a document ID)
-    answer = cached_parse(
-        f"{patient_id}-run{run}", text, cache_dir, LLMFindings,
-        make_parser=lambda: parser or make_openai_parser(LLMFindings, INSTRUCTIONS, model),
-        model=model,
-    )
+    answer = cached_parse(f"{patient_id}-run{run}", text, cache_dir, LLMFindings,
+                          make_parser=make_parser, model=model)
     # Convert to the same Finding class the rules produce
     return [Finding(patient_id, f.test_code, f.doc_id, _date_of(f.doc_id), f.kind,
                     f.value, f.previous, f.detail)

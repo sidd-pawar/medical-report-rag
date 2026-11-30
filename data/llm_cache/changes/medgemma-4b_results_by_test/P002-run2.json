@@ -1,0 +1,14 @@
+{
+  "doc_id": "P002-run2",
+  "model": "medgemma:4b",
+  "usage": {
+    "input_tokens": 3783,
+    "output_tokens": 4096,
+    "seconds": 180.9,
+    "answer_start": "{\n  \"findings\": [\n    {\n      \"doc_id\": \"P002-LAB-2024-11-05\",\n      \"test_code\": \"ALT\",\n      \"kind\": \"out_of_range\",\n      \"value\": 57,\n      \"previous\": 26,\n      \"detail\": \"ALT went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2025-02-04\",\n      \"test_code\": \"ALT\",\n      \"kind\": \"out_of_range\",\n      \"value\": 71,\n      \"previous\": 33,\n      \"detail\": \"ALT went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2024-11-05\",\n      \"test_code\": \"AST\",\n      \"kind\": \"out_of_range\",\n      \"value\": 43,\n      \"previous\": 24,\n      \"detail\": \"AST went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2025-02-04\",\n      \"test_code\": \"AST\",\n      \"kind\": \"out_of_range\",\n      \"value\": 51,\n      \"previous\": 27,\n      \"detail\": \"AST went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2024-11-05\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 6.7,\n      \"previous\": 5.1,\n      \"detail\": \"Total Cholesterol went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2025-02-04\",\n      \"test_code\": \"CHOL\",\n      \"kind\": \"out_of_range\",\n      \"value\": 4.3,\n      \"previous\": 2.1,\n      \"detail\": \"Total Cholesterol went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2024-11-05\",\n      \"test_code\": \"CK\",\n      \"kind\": \"out_of_range\",\n      \"value\": 193,\n      \"previous\": 121,\n      \"detail\": \"Creatine Kinase went out of range.\"\n    },\n    {\n      \"doc_id\": \"P002-LAB-2025-02-04\",\n      \"test_code\": \"CK\",\n      \"kind\": \"out_of_range\",\n     ",
+    "failed": "medgemma:4b hit the 4096-token answer limit; answer incomplete"
+  },
+  "report": {
+    "findings": []
+  }
+}
