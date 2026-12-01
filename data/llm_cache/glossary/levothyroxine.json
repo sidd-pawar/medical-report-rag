@@ -1,0 +1,12 @@
+{
+  "doc_id": "levothyroxine",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 192,
+    "output_tokens": 64,
+    "seconds": 2.6
+  },
+  "report": {
+    "explanation": "Levothyroxine is a medicine that replaces or provides more thyroid hormone in the body. This hormone is important for regulating metabolism, energy levels, and overall growth and development. It is often used to treat conditions where the thyroid gland is not producing enough hormone, such as hypothyroidism."
+  }
+}

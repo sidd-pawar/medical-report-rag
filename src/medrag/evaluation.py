@@ -289,7 +289,7 @@ def prescriptions_to_markdown(report: ExtractionReport, model: str) -> str:
 # CHANGE DETECTION (trends)
 # =============================================================================
 # This scoring is shared by BOTH approaches in the experiment: the rules in trends.py
-# (step 5b) and the LLM-only detector (step 5c). Same events, same measures, so the
+# and the LLM detector in llm_changes.py. Same events, same measures, so the
 # comparison is fair.
 
 # Tests that normally move together. If an event is about eGFR, an alert on creatinine in

@@ -1,0 +1,12 @@
+{
+  "doc_id": "perindopril",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 192,
+    "output_tokens": 48,
+    "seconds": 2.3
+  },
+  "report": {
+    "explanation": "Perindopril is a medicine that helps lower blood pressure. It works by relaxing blood vessels, making it easier for the heart to pump blood. Doctors often prescribe it to help prevent heart problems and strokes."
+  }
+}

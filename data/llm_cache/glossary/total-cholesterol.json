@@ -1,0 +1,12 @@
+{
+  "doc_id": "total-cholesterol",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 61,
+    "seconds": 2.9
+  },
+  "report": {
+    "explanation": "Total cholesterol is a blood test that measures the overall amount of cholesterol in your blood. Cholesterol is a fatty substance that your body needs, but too much can lead to heart problems. This test helps doctors assess your risk for heart disease and decide if any action is needed."
+  }
+}

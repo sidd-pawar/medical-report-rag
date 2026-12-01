@@ -1,0 +1,12 @@
+{
+  "doc_id": "ldl-cholesterol",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 64,
+    "seconds": 2.1
+  },
+  "report": {
+    "explanation": "LDL cholesterol, often called \"bad\" cholesterol, is a type of fat found in your blood. It can build up in the walls of your arteries, which can lead to heart problems. Doctors measure LDL cholesterol to assess your risk of heart disease and to help guide treatment if needed."
+  }
+}

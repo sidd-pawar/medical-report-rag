@@ -1,0 +1,12 @@
+{
+  "doc_id": "type-2-diabetes",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 192,
+    "output_tokens": 62,
+    "seconds": 2.1
+  },
+  "report": {
+    "explanation": "Type 2 diabetes is a condition where the body has trouble using insulin, a hormone that helps control blood sugar levels. This can lead to higher than normal blood sugar, which can cause various health problems over time. It is often linked to being overweight and not getting enough exercise."
+  }
+}

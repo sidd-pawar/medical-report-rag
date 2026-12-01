@@ -1,0 +1,12 @@
+{
+  "doc_id": "haemoglobin",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 191,
+    "output_tokens": 66,
+    "seconds": 2.7
+  },
+  "report": {
+    "explanation": "Hemoglobin is a protein in your red blood cells that carries oxygen from your lungs to the rest of your body. A hemoglobin test measures how much of this protein is in your blood. This test helps doctors check for conditions like anemia, which means you might not have enough healthy red blood cells."
+  }
+}

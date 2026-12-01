@@ -1,0 +1,12 @@
+{
+  "doc_id": "hba1c",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 192,
+    "output_tokens": 66,
+    "seconds": 5.3
+  },
+  "report": {
+    "explanation": "HbA1c is a blood test that measures your average blood sugar levels over the past two to three months. It helps doctors see how well your diabetes is being managed. A higher HbA1c level can indicate that your blood sugar has been too high, which may lead to health problems."
+  }
+}

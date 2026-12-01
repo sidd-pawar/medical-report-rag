@@ -1,0 +1,12 @@
+{
+  "doc_id": "creatinine",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 57,
+    "seconds": 2.4
+  },
+  "report": {
+    "explanation": "Creatinine is a waste product made by muscles from the breakdown of a substance called creatine. Doctors measure creatinine levels in your blood or urine to check how well your kidneys are working. High levels can indicate that the kidneys are not filtering waste properly."
+  }
+}

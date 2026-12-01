@@ -1,0 +1,12 @@
+{
+  "doc_id": "hdl-cholesterol",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 70,
+    "seconds": 2.5
+  },
+  "report": {
+    "explanation": "HDL cholesterol, often called \"good\" cholesterol, is a type of fat found in your blood. It helps remove other types of cholesterol from your bloodstream, which can lower the risk of heart disease. Doctors measure HDL cholesterol to assess your heart health and determine if you have a healthy balance of cholesterol in your body."
+  }
+}

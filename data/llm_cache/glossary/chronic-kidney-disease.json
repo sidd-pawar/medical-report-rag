@@ -1,0 +1,12 @@
+{
+  "doc_id": "chronic-kidney-disease",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 191,
+    "output_tokens": 66,
+    "seconds": 2.4
+  },
+  "report": {
+    "explanation": "Chronic kidney disease (CKD) is a long-term condition where the kidneys gradually lose their ability to filter waste and excess fluid from the blood. This can lead to a buildup of harmful substances in the body. CKD is measured to monitor kidney function and to help manage any related health issues."
+  }
+}

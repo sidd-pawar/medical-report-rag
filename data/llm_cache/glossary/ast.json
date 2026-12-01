@@ -1,0 +1,12 @@
+{
+  "doc_id": "ast",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 189,
+    "output_tokens": 66,
+    "seconds": 2.5
+  },
+  "report": {
+    "explanation": "AST stands for aspartate aminotransferase, which is an enzyme found in the liver and other tissues. This test measures the level of AST in your blood to help doctors check for liver damage or disease. High levels of AST can indicate that something is wrong with the liver or other organs."
+  }
+}

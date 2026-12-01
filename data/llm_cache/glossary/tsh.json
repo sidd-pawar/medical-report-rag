@@ -1,0 +1,12 @@
+{
+  "doc_id": "tsh",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 73,
+    "seconds": 2.7
+  },
+  "report": {
+    "explanation": "TSH stands for Thyroid Stimulating Hormone. It is a test that measures the level of this hormone in your blood, which helps control how your thyroid gland works. The thyroid gland is important because it regulates your metabolism, energy levels, and overall body functions. Doctors use this test to check if your thyroid is functioning properly."
+  }
+}

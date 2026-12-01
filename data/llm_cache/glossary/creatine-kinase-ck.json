@@ -1,0 +1,12 @@
+{
+  "doc_id": "creatine-kinase-ck",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 194,
+    "output_tokens": 64,
+    "seconds": 2.2
+  },
+  "report": {
+    "explanation": "Creatine kinase (CK) is an enzyme found in your muscles and heart. A CK test measures the level of this enzyme in your blood, which can help doctors check for muscle damage or heart problems. High levels might indicate that your muscles are injured or that there’s a heart issue."
+  }
+}

@@ -1,20 +1,24 @@
 """
-llm.py - the shared code for calling an LLM with a schema and caching its answer.
+llm.py - the one place where the project calls an LLM, and caches every answer.
 
-Several parts of the project ask an LLM to read a document and reply in a fixed
-shape (lab reports, prescriptions, ...). They all need the same two things, so they
-live here once instead of being copied into each file:
+Every LLM task (reading lab reports, reading prescriptions, finding changes, explaining
+terms) works the same way:
+    1. send some text plus instructions to a model,
+    2. force the reply into a fixed shape (a Pydantic "schema"),
+    3. save the answer to a JSON file, so the same document is never sent twice.
 
-    make_openai_parser()  Creates a function that sends text to OpenAI and returns a
-                          Pydantic object, using "structured outputs".
-    cached_parse()        Checks the cache first; only calls the LLM if this document
-                          hasn't been processed before, then saves the answer.
+Two kinds of model are supported, and they can be swapped without changing anything else:
+    make_openai_parser()   OpenAI's cloud models (needs the API key in .env)
+    make_ollama_parser()   a model running on this computer through Ollama
+                           (free, offline, and the data never leaves the machine)
 
-A "parser" here is any function:  text -> (Pydantic object, token usage)
-Tests pass in fake parsers, so they never call OpenAI.
+Why cache? Each document only costs money once, re-running a script is instant, and the
+results are reproducible: anyone can clone the repo and get the same scores without an
+API key, because the saved answers are committed to GitHub.
 """
 
 import json
+import time
 from pathlib import Path
 from typing import Callable, TypeVar
 
@@ -22,49 +26,62 @@ from pydantic import BaseModel
 
 from .config import CHAT_MODEL, get_api_key
 
-# TypeVar lets the type hints say "whatever schema you pass in is what you get back".
-# e.g. cached_parse(..., schema=ExtractedReport) returns an ExtractedReport.
+# Schema = "any Pydantic class", e.g. ExtractedReport or LLMFindings
 Schema = TypeVar("Schema", bound=BaseModel)
 
+# A Parser is any function that takes text and returns (answer, token usage).
+# The real ones call an LLM; tests pass in fake ones, so they never call a model.
 Parser = Callable[[str], tuple[BaseModel, dict]]
-
 
 # The model used when running locally through Ollama (Google's medical model).
 # Download it once with:  ollama pull medgemma:4b
 LOCAL_MODEL = "medgemma:4b"
 
+
+# =============================================================================
+# OPENAI (cloud)
+# =============================================================================
+
 def make_openai_parser(schema: type[Schema], instructions: str, model: str = CHAT_MODEL) -> Parser:
     """
-    Create a function that asks OpenAI to read some text and reply in `schema`'s shape.
+    Create a function that asks an OpenAI model to reply in `schema`'s shape.
 
     Args:
         schema:       The Pydantic class the reply must fit, e.g. ExtractedReport.
         instructions: The system prompt explaining the task.
-        model:        Which OpenAI model to use (default from .env).
+        model:        The OpenAI model name, e.g. "gpt-4o-mini".
 
     Returns:
-        A function: text -> (schema object, {"input_tokens": .., "output_tokens": ..})
+        A function: text -> (schema object, {"input_tokens", "output_tokens", "seconds"})
     """
-    from openai import OpenAI   # imported here so tests don't need OpenAI set up
+    from openai import OpenAI   # imported here so tests don't need the OpenAI package set up
 
     client = OpenAI(api_key=get_api_key())
 
     def parse(text: str) -> tuple[Schema, dict]:
+        start = time.perf_counter()          # to measure how long the call takes
+        # responses.parse sends our schema to OpenAI ("structured outputs"): the model
+        # must reply with JSON that fits it, and the SDK turns it into a Python object
         response = client.responses.parse(
             model=model,
-            instructions=instructions,   # the "system" instructions
-            input=text,                  # the document text
-            text_format=schema,          # the schema the reply must follow
-            temperature=0,               # least random: same input -> (nearly) same output
-            # (If you switch to a "reasoning" model such as o-series, remove temperature:
+            instructions=instructions,     # the "system" instructions
+            input=text,                    # the document or question
+            text_format=schema,            # the shape the reply must have
+            temperature=0,                 # least random (but, as we measured, not fully repeatable)
+            # (If you switch to a "reasoning" model such as the o-series, remove temperature:
             #  those models don't accept it.)
         )
         usage = {"input_tokens": response.usage.input_tokens,
-                 "output_tokens": response.usage.output_tokens}
+                 "output_tokens": response.usage.output_tokens,
+                 "seconds": round(time.perf_counter() - start, 1)}
         return response.output_parsed, usage
 
     return parse
 
+
+# =============================================================================
+# OLLAMA (local)
+# =============================================================================
 
 class AnswerCutOff(ValueError):
     """
@@ -145,22 +162,29 @@ def make_ollama_parser(schema: type[Schema], instructions: str, model: str = LOC
     return parse
 
 
+# =============================================================================
+# CACHE: save every answer so each document is only sent once
+# =============================================================================
+
 def cached_parse(doc_id: str, text: str, cache_dir: Path, schema: type[Schema],
                  make_parser: Callable[[], Parser], model: str = CHAT_MODEL) -> Schema:
     """
-    Get the LLM's structured answer for one document, using the cache if possible.
+    Get the LLM's answer for one document, from the cache if it's there.
 
     Args:
-        doc_id:      Used as the cache file name, e.g. "P001-RX-2023-07-25".
-        text:        The document text to send if it isn't cached.
-        cache_dir:   Folder holding one JSON file per document.
-        schema:      The Pydantic class of the answer (used to check cached answers).
-        make_parser: A function that creates the parser. It's only called if the
-                     answer isn't cached, so a cached run never needs an API key.
-        model:       Model name, recorded in the cache file for reference.
+        doc_id:      Name for the cache file, e.g. "P001-LAB-2025-01-02" -> P001-LAB-2025-01-02.json.
+        text:        The text to send if the answer isn't cached.
+        cache_dir:   Folder of saved answers.
+        schema:      The Pydantic class of the answer, used to check saved answers.
+        make_parser: A function that creates the parser. It's only called if the answer
+                     isn't cached, so no API client (or key) is needed for cached answers.
+        model:       Model name, stored in the cache file for reference.
 
     Returns:
-        The answer, as an instance of `schema`.
+        The answer, as a `schema` object.
+
+    The cache file looks like:
+        {"doc_id": ..., "model": ..., "usage": {"input_tokens": ..., ...}, "report": {...}}
     """
     cache_file = cache_dir / f"{doc_id}.json"
     if cache_file.exists():

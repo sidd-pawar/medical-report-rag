@@ -2,8 +2,8 @@
 detect_changes.py - finds important changes in every patient's results using the rules
 in trends.py, and scores them against the changes built into the synthetic stories.
 
-This is approach 1 of the experiment (rules in code). Approach 2 (LLM only) comes in
-step 5c and is scored with exactly the same evaluate_changes() function.
+This is the rules side of the rules-vs-LLM experiment. The LLM side is
+scripts/detect_changes_llm.py, scored with exactly the same evaluate_changes() function.ß
 
 Run from the project folder, after extract_results.py and extract_prescriptions.py:
     python scripts/detect_changes.py

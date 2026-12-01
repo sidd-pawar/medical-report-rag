@@ -1,0 +1,12 @@
+{
+  "doc_id": "high-blood-pressure-hypertension",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 195,
+    "output_tokens": 69,
+    "seconds": 2.4
+  },
+  "report": {
+    "explanation": "High blood pressure, also known as hypertension, is when the force of blood against the walls of your arteries is too strong. This can make your heart work harder and can lead to health problems over time, like heart disease or stroke. It's often measured during regular check-ups to help keep track of your heart health."
+  }
+}

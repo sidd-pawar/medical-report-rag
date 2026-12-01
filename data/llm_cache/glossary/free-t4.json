@@ -1,0 +1,12 @@
+{
+  "doc_id": "free-t4",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 191,
+    "output_tokens": 72,
+    "seconds": 2.5
+  },
+  "report": {
+    "explanation": "Free T4 is a blood test that measures the level of a hormone called thyroxine in your body. This hormone is produced by the thyroid gland and helps regulate your metabolism, which is how your body uses energy. Doctors use this test to check how well your thyroid is working and to help diagnose conditions related to thyroid function."
+  }
+}

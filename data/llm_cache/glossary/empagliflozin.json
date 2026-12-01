@@ -1,0 +1,12 @@
+{
+  "doc_id": "empagliflozin",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 193,
+    "output_tokens": 63,
+    "seconds": 3.0
+  },
+  "report": {
+    "explanation": "Empagliflozin is a medication used to help lower blood sugar levels in people with type 2 diabetes. It works by helping the kidneys remove excess sugar from the blood through urine. This can also help with weight loss and may reduce the risk of heart problems in some patients."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "doc_id": "metformin",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 59,
+    "seconds": 2.7
+  },
+  "report": {
+    "explanation": "Metformin is a medicine commonly used to help manage blood sugar levels in people with type 2 diabetes. It works by improving how your body uses insulin, which is a hormone that helps control blood sugar. Doctors often prescribe it to help prevent complications related to diabetes."
+  }
+}

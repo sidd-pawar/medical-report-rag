@@ -1,0 +1,12 @@
+{
+  "doc_id": "egfr",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 191,
+    "output_tokens": 55,
+    "seconds": 2.3
+  },
+  "report": {
+    "explanation": "eGFR stands for estimated Glomerular Filtration Rate. It is a test that measures how well your kidneys are filtering waste from your blood. Doctors use this test to check kidney function and to help diagnose kidney disease or monitor its progression."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "doc_id": "sodium",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 189,
+    "output_tokens": 74,
+    "seconds": 3.0
+  },
+  "report": {
+    "explanation": "Sodium is a mineral that helps control the balance of fluids in your body and is important for nerve and muscle function. A sodium test measures the level of sodium in your blood to check if it's within a healthy range. This test can help doctors understand how well your kidneys are working and if you have any issues with hydration or electrolyte balance."
+  }
+}

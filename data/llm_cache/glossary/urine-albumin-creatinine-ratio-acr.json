@@ -1,0 +1,12 @@
+{
+  "doc_id": "urine-albumin-creatinine-ratio-acr",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 201,
+    "output_tokens": 80,
+    "seconds": 2.6
+  },
+  "report": {
+    "explanation": "The urine albumin/creatinine ratio (ACR) is a test that measures the amount of a protein called albumin in your urine compared to creatinine, a waste product. This test helps doctors check for kidney damage or disease, especially in people with conditions like diabetes or high blood pressure. A higher ratio can indicate that your kidneys are not working properly."
+  }
+}

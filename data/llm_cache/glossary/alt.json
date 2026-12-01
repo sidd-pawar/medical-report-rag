@@ -1,0 +1,12 @@
+{
+  "doc_id": "alt",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 189,
+    "output_tokens": 60,
+    "seconds": 2.2
+  },
+  "report": {
+    "explanation": "ALT stands for alanine aminotransferase, which is an enzyme found mainly in the liver. A test for ALT measures the level of this enzyme in your blood to help check how well your liver is working. High levels of ALT can indicate liver damage or disease."
+  }
+}

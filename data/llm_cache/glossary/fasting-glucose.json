@@ -1,0 +1,12 @@
+{
+  "doc_id": "fasting-glucose",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 191,
+    "output_tokens": 69,
+    "seconds": 8.8
+  },
+  "report": {
+    "explanation": "Fasting glucose is a blood test that measures the level of sugar (glucose) in your blood after you haven't eaten for at least 8 hours. It helps doctors check how well your body is managing sugar, which is important for diagnosing conditions like diabetes. This test is often done in the morning before breakfast."
+  }
+}

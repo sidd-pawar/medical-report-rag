@@ -1,0 +1,12 @@
+{
+  "doc_id": "amlodipine",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 193,
+    "output_tokens": 55,
+    "seconds": 2.6
+  },
+  "report": {
+    "explanation": "Amlodipine is a medication used to help lower high blood pressure and reduce chest pain caused by heart problems. It works by relaxing the blood vessels, making it easier for blood to flow. This can help prevent heart attacks and strokes."
+  }
+}

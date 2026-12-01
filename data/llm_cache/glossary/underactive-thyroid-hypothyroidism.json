@@ -1,0 +1,12 @@
+{
+  "doc_id": "underactive-thyroid-hypothyroidism",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 196,
+    "output_tokens": 67,
+    "seconds": 2.5
+  },
+  "report": {
+    "explanation": "An underactive thyroid, or hypothyroidism, is a condition where the thyroid gland doesn't produce enough hormones. These hormones help control many body functions, including metabolism, energy levels, and temperature regulation. When the thyroid is underactive, people may feel tired, gain weight, or feel cold more easily."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "doc_id": "rosuvastatin",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 192,
+    "output_tokens": 57,
+    "seconds": 2.4
+  },
+  "report": {
+    "explanation": "Rosuvastatin is a medication that helps lower cholesterol levels in the blood. High cholesterol can lead to heart disease, so this medicine is often used to reduce the risk of heart problems. It works by blocking a substance your body needs to make cholesterol."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "doc_id": "high-cholesterol",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 64,
+    "seconds": 2.2
+  },
+  "report": {
+    "explanation": "High cholesterol means there is too much cholesterol in your blood. Cholesterol is a fatty substance that your body needs to build cells, but having too much can lead to heart problems. Doctors measure cholesterol levels to see if they are in a healthy range, helping to prevent issues like heart disease."
+  }
+}

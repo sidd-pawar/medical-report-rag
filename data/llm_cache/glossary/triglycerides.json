@@ -1,0 +1,12 @@
+{
+  "doc_id": "triglycerides",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 192,
+    "output_tokens": 61,
+    "seconds": 2.4
+  },
+  "report": {
+    "explanation": "Triglycerides are a type of fat found in your blood. They come from the food you eat and are used by your body for energy. A triglycerides test measures the level of these fats in your blood to help assess your risk for heart disease and other health issues."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "doc_id": "potassium",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 190,
+    "output_tokens": 78,
+    "seconds": 2.7
+  },
+  "report": {
+    "explanation": "Potassium is a mineral in your body that helps with many important functions, like keeping your heart beating and your muscles working properly. A potassium test measures the level of potassium in your blood to check if it's too high or too low, which can indicate health issues. Doctors use this test to help diagnose problems related to your kidneys, heart, or other conditions."
+  }
+}
