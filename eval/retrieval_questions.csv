@@ -1,0 +1,69 @@
+patient_id,kind,question,relevant_doc_ids
+P001,visit_reason,Why did I see the doctor on 25 Jul 2023?,P001-NOTE-2023-07-25
+P001,plan,What did the doctor plan at my visit on 25 Jul 2023?,P001-NOTE-2023-07-25
+P001,visit_reason,Why did I see the doctor on 15 Jul 2024?,P001-NOTE-2024-07-15
+P001,plan,What did the doctor plan at my visit on 15 Jul 2024?,P001-NOTE-2024-07-15
+P001,visit_reason,Why did I see the doctor on 13 Jan 2025?,P001-NOTE-2025-01-13
+P001,plan,What did the doctor plan at my visit on 13 Jan 2025?,P001-NOTE-2025-01-13
+P001,visit_reason,Why did I see the doctor on 18 Jul 2025?,P001-NOTE-2025-07-18
+P001,plan,What did the doctor plan at my visit on 18 Jul 2025?,P001-NOTE-2025-07-18
+P002,visit_reason,Why did I see the doctor on 26 Oct 2023?,P002-NOTE-2023-10-26
+P002,plan,What did the doctor plan at my visit on 26 Oct 2023?,P002-NOTE-2023-10-26
+P002,visit_reason,Why did I see the doctor on 26 Aug 2024?,P002-NOTE-2024-08-26
+P002,plan,What did the doctor plan at my visit on 26 Aug 2024?,P002-NOTE-2024-08-26
+P002,visit_reason,Why did I see the doctor on 24 Feb 2025?,P002-NOTE-2025-02-24
+P002,plan,What did the doctor plan at my visit on 24 Feb 2025?,P002-NOTE-2025-02-24
+P002,visit_reason,Why did I see the doctor on 18 May 2025?,P002-NOTE-2025-05-18
+P002,plan,What did the doctor plan at my visit on 18 May 2025?,P002-NOTE-2025-05-18
+P003,visit_reason,Why did I see the doctor on 20 Feb 2024?,P003-NOTE-2024-02-20
+P003,plan,What did the doctor plan at my visit on 20 Feb 2024?,P003-NOTE-2024-02-20
+P003,visit_reason,Why did I see the doctor on 20 Jun 2024?,P003-NOTE-2024-06-20
+P003,plan,What did the doctor plan at my visit on 20 Jun 2024?,P003-NOTE-2024-06-20
+P003,visit_reason,Why did I see the doctor on 22 Jun 2025?,P003-NOTE-2025-06-22
+P003,plan,What did the doctor plan at my visit on 22 Jun 2025?,P003-NOTE-2025-06-22
+P003,visit_reason,Why did I see the doctor on 23 Sep 2025?,P003-NOTE-2025-09-23
+P003,plan,What did the doctor plan at my visit on 23 Sep 2025?,P003-NOTE-2025-09-23
+P001,lab_value,What was my Triglycerides result on 30 Jun 2023?,P001-LAB-2023-06-30
+P001,lab_value,What was my HbA1c result on 6 Oct 2023?,P001-LAB-2023-10-06
+P001,lab_value,What was my HbA1c result on 2 Jan 2024?,P001-LAB-2024-01-02
+P001,lab_value,What was my Potassium result on 6 Apr 2024?,P001-LAB-2024-04-06
+P001,lab_value,What was my Urine Albumin/Creatinine Ratio result on 1 Jul 2024?,P001-LAB-2024-07-01
+P001,lab_value,What was my Fasting Glucose result on 29 Sep 2024?,P001-LAB-2024-09-29
+P001,lab_value,What was my Fasting Glucose result on 2 Jan 2025?,P001-LAB-2025-01-02
+P001,lab_value,What was my Fasting Glucose result on 3 Apr 2025?,P001-LAB-2025-04-03
+P001,lab_value,What was my Haemoglobin result on 7 Jul 2025?,P001-LAB-2025-07-07
+P001,lab_value,What was my HbA1c result on 29 Sep 2025?,P001-LAB-2025-09-29
+P001,lab_value,What was my Sodium result on 29 Dec 2025?,P001-LAB-2025-12-29
+P001,lab_value,What was my HDL Cholesterol result on 1 Apr 2026?,P001-LAB-2026-04-01
+P002,lab_value,What was my Creatinine result on 8 Oct 2023?,P002-LAB-2023-10-08
+P002,lab_value,What was my ALT result on 7 Jan 2024?,P002-LAB-2024-01-07
+P002,lab_value,What was my Triglycerides result on 10 Apr 2024?,P002-LAB-2024-04-10
+P002,lab_value,What was my Creatinine result on 9 Aug 2024?,P002-LAB-2024-08-09
+P002,lab_value,What was my Fasting Glucose result on 5 Nov 2024?,P002-LAB-2024-11-05
+P002,lab_value,What was my Total Cholesterol result on 4 Feb 2025?,P002-LAB-2025-02-04
+P002,lab_value,What was my Potassium result on 12 May 2025?,P002-LAB-2025-05-12
+P002,lab_value,What was my LDL Cholesterol result on 8 Sep 2025?,P002-LAB-2025-09-08
+P002,lab_value,What was my Triglycerides result on 8 Jan 2026?,P002-LAB-2026-01-08
+P002,lab_value,What was my ALT result on 7 May 2026?,P002-LAB-2026-05-07
+P003,lab_value,What was my Creatinine result on 12 Feb 2024?,P003-LAB-2024-02-12
+P003,lab_value,What was my TSH result on 10 Apr 2024?,P003-LAB-2024-04-10
+P003,lab_value,What was my Free T4 result on 14 Jun 2024?,P003-LAB-2024-06-14
+P003,lab_value,What was my TSH result on 15 Sep 2024?,P003-LAB-2024-09-15
+P003,lab_value,What was my Free T4 result on 16 Dec 2024?,P003-LAB-2024-12-16
+P003,lab_value,What was my TSH result on 11 Mar 2025?,P003-LAB-2025-03-11
+P003,lab_value,What was my Free T4 result on 13 Jun 2025?,P003-LAB-2025-06-13
+P003,lab_value,What was my TSH result on 9 Sep 2025?,P003-LAB-2025-09-09
+P003,lab_value,What was my TSH result on 10 Nov 2025?,P003-LAB-2025-11-10
+P003,lab_value,What was my Free T4 result on 14 Feb 2026?,P003-LAB-2026-02-14
+P001,medicine_start,When did I start Atorvastatin?,P001-NOTE-2024-07-15;P001-RX-2024-07-15
+P001,medicine_start,When did I start Empagliflozin?,P001-NOTE-2025-07-18;P001-RX-2025-07-18
+P001,medicine_start,When did I start Metformin?,P001-NOTE-2023-07-25;P001-RX-2023-07-25
+P001,dose_change,When was my Metformin dose changed?,P001-RX-2023-10-16
+P001,medicine_start,When did I start Perindopril?,P001-NOTE-2023-07-25;P001-RX-2023-07-25
+P002,medicine_start,When did I start Amlodipine?,P002-NOTE-2023-10-26;P002-RX-2023-10-26
+P002,medicine_start,When did I start Atorvastatin?,P002-NOTE-2023-10-26;P002-RX-2023-10-26
+P002,dose_change,When was my Atorvastatin dose changed?,P002-NOTE-2024-08-26;P002-RX-2024-08-26
+P002,medicine_stop,When did I stop Atorvastatin?,P002-NOTE-2025-02-24;P002-RX-2025-02-24
+P002,medicine_start,When did I start Rosuvastatin?,P002-NOTE-2025-02-24;P002-RX-2025-02-24
+P003,medicine_start,When did I start Levothyroxine?,P003-NOTE-2024-02-20;P003-RX-2024-02-20
+P003,dose_change,When was my Levothyroxine dose changed?,P003-NOTE-2024-06-20;P003-RX-2024-04-24;P003-RX-2024-06-20

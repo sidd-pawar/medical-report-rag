@@ -1,6 +1,11 @@
 """
 retrieval.py - finds the chunks most relevant to a question, within one patient's documents.
 
+Three ways to search, compared in scripts/evaluate_retrieval.py:
+    VectorIndex             meaning-based ("semantic") search with embeddings
+    BM25Index               keyword search: shared words, rare words counting most
+    reciprocal_rank_fusion  "hybrid": merges the rankings of the other two
+
 How meaning-based ("semantic") search works:
     1. EMBED     An embedding model turns each chunk into a list of 1,536 numbers (a
                  "vector") that captures its meaning. Texts about similar things get
@@ -15,7 +20,7 @@ With a few hundred chunks, comparing the question with all of them takes well un
 millisecond, so a plain numpy array is enough. Vector databases (Chroma, Qdrant, pgvector)
 do the same job with clever shortcuts that only matter at millions of chunks.
 
-Privacy: every search must name a patient, and only that patient's chunks are compared.
+Privacy: every search must name a patient, and only that patient's chunks are scored.
 Another patient's documents can never appear in the results.
 
 Embeddings are cached in one file per model (data/llm_cache/embeddings/), so each text is
@@ -23,6 +28,9 @@ only sent to OpenAI once, and anyone can rebuild the index without an API key.
 """
 
 import hashlib
+import math
+import re
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -158,3 +166,114 @@ class VectorIndex:
         scores = self.vectors[rows] @ query                        # cosine similarity per chunk
         best = np.argsort(-scores)[:k]                             # highest scores first
         return [SearchResult(self.chunks[rows[i]], float(scores[i])) for i in best]
+
+
+# =============================================================================
+# KEYWORD SEARCH (BM25)
+# =============================================================================
+
+def tokenize(text: str) -> list[str]:
+    """
+    Split text into lowercase words and numbers, e.g.
+        "eGFR: 51 mL/min (flagged low)" -> ["egfr", "51", "ml", "min", "flagged", "low"]
+    Decimal numbers stay whole ("7.4"), because the exact value can matter.
+    """
+    return re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", text.lower())
+
+
+class BM25Index:
+    """
+    Keyword search with BM25, the classic ranking formula behind most search engines.
+
+    For each word the question and a chunk share, the chunk earns points:
+        - more points if the word is RARE across all chunks ("potassium" beats "result"),
+          measured by its IDF (inverse document frequency);
+        - more points the more often the word appears in the chunk, but with diminishing
+          returns (controlled by k1);
+        - slightly fewer points in long chunks, which contain many words by chance
+          (controlled by b).
+    Unlike semantic search it only sees exact words: "kidney" won't match "renal". But
+    it is very precise for names, numbers and dates, which semantic search can blur.
+    """
+
+    def __init__(self, chunks: list[Chunk], k1: float = 1.5, b: float = 0.75):
+        """
+        Args:
+            chunks: The chunks to search.
+            k1, b:  The standard BM25 settings (these defaults are the usual choice).
+        """
+        self.chunks, self.k1, self.b = chunks, k1, b
+        self.words = [Counter(tokenize(c.text)) for c in chunks]          # word counts per chunk
+        self.lengths = [sum(w.values()) for w in self.words]
+        self.average_length = sum(self.lengths) / len(chunks)
+        # In how many chunks does each word appear?
+        appears_in = Counter(word for w in self.words for word in w)
+        n = len(chunks)
+        self.idf = {word: math.log(1 + (n - df + 0.5) / (df + 0.5)) for word, df in appears_in.items()}
+        self.rows_by_patient: dict[str, list[int]] = defaultdict(list)
+        for i, c in enumerate(chunks):
+            self.rows_by_patient[c.patient_id].append(i)
+
+    def search(self, question: str, patient_id: str, k: int = 5) -> list[SearchResult]:
+        """
+        Find the k chunks of one patient with the highest BM25 score.
+
+        Args:
+            question:   The question text.
+            patient_id: Whose documents to search (required, as for VectorIndex).
+            k:          How many results to return.
+
+        Returns:
+            Up to k SearchResults, best first. Chunks sharing no words score 0 and are left out.
+        """
+        if not patient_id:
+            raise ValueError("A patient_id is required: search never crosses patients")
+        query = set(tokenize(question))
+        scored = []
+        for i in self.rows_by_patient.get(patient_id, []):
+            counts, length = self.words[i], self.lengths[i]
+            score = 0.0
+            for word in query & counts.keys():
+                tf = counts[word]
+                score += self.idf[word] * tf * (self.k1 + 1) / (
+                    tf + self.k1 * (1 - self.b + self.b * length / self.average_length))
+            if score > 0:
+                scored.append((score, i))
+        scored.sort(reverse=True)
+        return [SearchResult(self.chunks[i], score) for score, i in scored[:k]]
+
+
+# =============================================================================
+# HYBRID SEARCH (Reciprocal Rank Fusion)
+# =============================================================================
+
+def reciprocal_rank_fusion(rankings: list[list[SearchResult]], k: int = 5,
+                           constant: int = 60) -> list[SearchResult]:
+    """
+    Merge several rankings of the same chunks into one.
+
+    Each chunk earns 1 / (constant + its position) from every ranking it appears in, and
+    the points are added up. A chunk near the top of BOTH lists beats one that is first
+    in only one. Only positions are used, not the original scores, so rankings on
+    different scales (cosine similarity vs BM25 points) can be combined fairly.
+
+    Args:
+        rankings: Ranked results from different searches, e.g. [semantic, keyword].
+        k:        How many merged results to return.
+        constant: The standard value 60 stops the very top positions from dominating.
+
+    Returns:
+        Up to k SearchResults, best first; score = the fused points.
+
+    Example (positions):
+        semantic: A, B, C      keyword: B, D, A
+        B = 1/62 + 1/61 = 0.0325    A = 1/61 + 1/63 = 0.0323    ->  B, A, D, C
+    """
+    points: dict[str, float] = defaultdict(float)
+    chunks: dict[str, Chunk] = {}
+    for ranking in rankings:
+        for position, result in enumerate(ranking, start=1):
+            points[result.chunk.chunk_id] += 1 / (constant + position)
+            chunks[result.chunk.chunk_id] = result.chunk
+    best = sorted(points, key=lambda chunk_id: points[chunk_id], reverse=True)[:k]
+    return [SearchResult(chunks[chunk_id], points[chunk_id]) for chunk_id in best]

@@ -1,6 +1,6 @@
 """
-test_retrieval.py - checks embedding, caching and search, using a fake embedder (no
-OpenAI calls, no cost).
+test_retrieval.py - checks embedding, caching, semantic search, keyword search (BM25) and
+hybrid search, using a fake embedder (no OpenAI calls, no cost).
 
 The fake embedder turns a text into word counts: two texts that share words get similar
 vectors. That's a crude stand-in for real meaning-based embeddings, but enough to check
@@ -13,7 +13,8 @@ import numpy as np
 import pytest
 
 from medrag.chunking import Chunk
-from medrag.retrieval import VectorIndex, embed_texts
+from medrag.retrieval import (BM25Index, SearchResult, VectorIndex, embed_texts,
+                              reciprocal_rank_fusion, tokenize)
 
 VOCABULARY = ["kidney", "egfr", "creatinine", "thyroid", "tsh", "cholesterol", "ldl",
               "statin", "glucose", "hba1c", "metformin", "plan", "dietitian"]
@@ -113,3 +114,51 @@ def test_k_limits_the_number_of_results(index):
 def test_chunks_and_vectors_must_match():
     with pytest.raises(ValueError):
         VectorIndex(CHUNKS, np.ones((2, 3)))
+
+
+# =============================================================================
+# KEYWORD SEARCH (BM25)
+# =============================================================================
+
+def test_tokenize_keeps_decimals_and_lowercases():
+    assert tokenize("eGFR: 51 mL/min, HbA1c 7.4%") == ["egfr", "51", "ml", "min", "hba1c", "7.4"]
+
+
+def test_bm25_finds_the_exact_words():
+    results = BM25Index(CHUNKS).search("metformin", "P001")
+    assert [r.chunk.doc_id for r in results] == ["P001-NOTE-2024-01-02"]   # no other chunk has it
+
+
+def test_bm25_rare_words_count_more_than_common_ones():
+    # "kidney" is in 2 chunks, "dietitian" in 1: a chunk with the rare word should win
+    index = BM25Index(CHUNKS)
+    results = index.search("kidney dietitian", "P001")
+    assert results[0].chunk.doc_id == "P001-NOTE-2024-01-03"
+
+
+def test_bm25_never_returns_another_patients_chunks():
+    results = BM25Index(CHUNKS).search("LDL cholesterol statin", "P001")
+    assert all(r.chunk.patient_id == "P001" for r in results)
+    with pytest.raises(ValueError):
+        BM25Index(CHUNKS).search("kidney", "")
+
+
+# =============================================================================
+# HYBRID (RECIPROCAL RANK FUSION)
+# =============================================================================
+
+def results(*indexes):
+    """SearchResults for CHUNKS at the given positions, in that order."""
+    return [SearchResult(CHUNKS[i], 1.0) for i in indexes]
+
+
+def test_fusion_rewards_chunks_high_in_both_rankings():
+    semantic, keyword = results(0, 1, 2), results(1, 3, 0)
+    fused = [r.chunk.chunk_id for r in reciprocal_rank_fusion([semantic, keyword], k=4)]
+    # 1 is 2nd + 1st, 0 is 1st + 3rd, 3 and 2 appear once each
+    assert fused == [CHUNKS[1].chunk_id, CHUNKS[0].chunk_id, CHUNKS[3].chunk_id, CHUNKS[2].chunk_id]
+
+
+def test_fusion_scores_follow_the_formula():
+    fused = reciprocal_rank_fusion([results(0), results(0)], k=1)
+    assert fused[0].score == pytest.approx(2 / 61)
