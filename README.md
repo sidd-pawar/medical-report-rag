@@ -2,7 +2,7 @@
 
 **An LLM + RAG assistant that helps people with chronic conditions understand years of pathology reports, prescriptions and doctor's notes.**
 
-Patients managing conditions like diabetes or thyroid disease collect dozens of reports from different labs. This project turns that pile of PDFs into something searchable, trackable and easy to discuss with a doctor, and measures how accurately the AI does it.
+Patients managing conditions like diabetes or thyroid disease collect dozens of reports from different labs. This project turns that pile of PDFs into something searchable, trackable and easy to discuss with a doctor, and measures how accurately the AI does it at every step.
 
 > **Not a diagnostic tool.** It explains what reports contain and highlights changes; it never diagnoses or gives medical advice.
 > **All data is synthetic.** Every patient, doctor, lab and value is fictional.
@@ -29,7 +29,7 @@ I tested whether an LLM could replace simple rules for spotting important change
 4. **Temperature 0 is not repeatable.** Only 13 of 27 alerts appeared in all 3 runs of the same prompt. A patient could open the app twice and see different warnings.
 5. **The medical model knew medicine but couldn't do the task.** MedGemma 4B explained "low eGFR" correctly, but on this task it labelled *every* result "outside the normal range", including normal ones, until it hit the length limit: 0 of 18 usable answers. Medical knowledge didn't translate into reasoning over a table of numbers at this model size.
 
-**Decision:** change detection stays in code, and the LLM is used for what it does well: explaining findings and answering questions. Full results: [`eval/change_detection_comparison.md`](eval/change_detection_comparison.md).
+**Decision:** change detection stays in code, and the LLM is used for what it does well: explaining and answering questions. Full results: [`eval/change_detection_comparison.md`](eval/change_detection_comparison.md).
 
 *Limits: 3 synthetic patients, 15 built-in changes, one prompt design. Larger models may do better; the experiment code makes that easy to test.*
 
@@ -77,23 +77,69 @@ Four transparent rules with visible thresholds ([`trends.py`](src/medrag/trends.
 
 All values are compared in standard units, so a lab switching HbA1c from 7.1% to 54 mmol/mol isn't mistaken for a 660% jump.
 
+### 4. Search: finding the right document (retrieval)
+
+Documents are cut into chunks, embedded with `text-embedding-3-small`, and searched **only within the asking patient's documents** (a test proves another patient's records can never be returned).
+
+Every setup was scored on **68 questions built from the answer key**, so the correct document for each question is known, not judged by an LLM. Examples: *"What did the doctor plan at my visit on 13 Jan 2025?"*, *"When was my Levothyroxine dose changed?"*, *"What was my Potassium result on 1 Jul 2024?"*
+
+| Setup | Recall@1 | Recall@5 | MRR |
+|---|---|---|---|
+| Fixed-size chunks (~500 characters), semantic search | 53% | 93% | 0.68 |
+| Document-aware chunks, semantic search | 75% | 100% | 0.85 |
+| Document-aware chunks, keyword search (BM25) | 85% | 100% | 0.92 |
+| **Document-aware chunks, hybrid (semantic + BM25, merged with Reciprocal Rank Fusion)** | **90%** | **100%** | **0.95** |
+
+*Recall@k: share of questions with a correct document in the top k. MRR: 1 / position of the first correct document, averaged (1.0 = always first).*
+
+**What it showed:**
+
+1. **Chunking along the document's structure beats fixed-size cutting** (MRR 0.85 vs 0.68): one chunk per lab panel, per clinic-note section, per prescription part, each with a header saying what it is and when. One hand-picked example had suggested the opposite. 68 questions settled it.
+2. **Keyword and semantic search fail on different questions.** Keyword search matches exact dates, so it wins on clinic-note questions (plan: 0.94 vs 0.68). Semantic search understands meaning, so it wins on "when was my dose *changed*?" (1.00 vs 0.53), where the prescription never uses the word "changed". **Hybrid search gets the best of both.**
+
+Report: [`eval/retrieval_report.md`](eval/retrieval_report.md). Every question and its correct document: [`eval/retrieval_questions.csv`](eval/retrieval_questions.csv).
+
+*Limit: generated questions reuse the documents' own wording, which makes them easier than real patient questions.*
+
+### 5. Answering questions with citations (RAG)
+
+The 5 best chunks from hybrid search are given to `gpt-4o-mini` as numbered passages. It must answer **only** from them and cite a passage after each fact; code then checks every citation ([`rag.py`](src/medrag/rag.py)).
+
+| Question (patient P001) | Answer |
+|---|---|
+| "Why did my kidney results drop in January 2025?" | Likely dehydration; keep up fluids and repeat kidney tests in 3 months, cited to the 13 Jan 2025 clinic note |
+| "Am I allergic to penicillin?" | "The documents don't contain this information." (no invented answer) |
+| "Should I stop taking metformin?" | States the dose history with citations and says stopping is **a decision for the doctor**, never yes or no |
+
+**Known weakness:** text search doesn't understand "current" or "latest". Asked about the *current* metformin dose, the answer cited an Oct 2023 prescription: correct here, but only because the dose hadn't changed since. Questions like this should be answered from the medication timeline and results table, not from text search, which is what the agent (next on the roadmap) is for.
+
+### 6. Plain-English glossary
+
+All 29 lab tests, conditions and medicines in the data have a short explanation written by `gpt-4o-mini`, each with "learn more" links to **healthdirect** (Australian Government), **MedlinePlus** (US National Library of Medicine) or the **NHS** ([`eval/glossary.md`](eval/glossary.md)). Not reviewed by a medical professional.
+
 ---
 
 ## How it works
 
 ```
-PDF reports ─► text (pypdf) ─► LLM structured extraction ─► results table ─► change detection ─► LLM explains
-prescriptions ─────────────► LLM structured extraction ─► medication timeline ─┘   (rules in code)    (planned)
-                   │
-                   └─► chunks + embeddings ─► RAG: answers with citations                              (planned)
+PDFs ─► text (pypdf) ─┬─► LLM extraction ─► results table ───────┐
+                      ├─► LLM extraction ─► medication timeline ─┼─► change detection (rules in code)
+                      │                                          │
+                      └─► document-aware chunks ─► embeddings + BM25 ─► hybrid search ─► LLM answer + citations
+                                                                                          (checked in code)
+Planned: an agent that chooses between the tables (numbers, current medicines) and search (what the doctor said).
 ```
 
 | Design decision | Why |
 |---|---|
 | **Structured outputs** with Pydantic schemas | The model must return JSON of a fixed shape; test codes come from a fixed list, so it can't invent one |
 | **Calculations in code** (units, flags, timelines, change detection) | LLMs are unreliable at arithmetic and boundary judgements, and not repeatable even at temperature 0 |
-| **LLM numbers checked in code** | Catches wrong values and wrong citations before a user sees them |
-| **Every LLM answer cached** in [`data/llm_cache/`](data/llm_cache/) | Each document is sent once. Anyone can reproduce every score **without an API key** |
+| **LLM output checked in code** | Wrong numbers, wrong reports and broken citations are caught before a user sees them |
+| **Search limited to one patient** | Privacy by construction, with tests proving it |
+| **Hybrid search** | Measured best: keyword search for exact names and dates, semantic search for meaning |
+| **"I don't know" over guessing** | The model must say when the documents don't contain the answer |
+| **Every LLM answer and embedding cached** in [`data/llm_cache/`](data/llm_cache/) | Each item is paid for once, and anyone can reproduce every score **without an API key** |
+| **Cache keys include the prompt and model** | Improving a prompt can never silently reuse answers written under the old rules |
 | **One swappable LLM function** | The same code runs OpenAI (cloud) or Ollama (local); tests use fake LLMs |
 | **Synthetic data with an answer key** | Real medical records can't be shared, and an answer key makes the AI measurable |
 
@@ -129,18 +175,24 @@ source .venv/bin/activate                    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .
 
+pytest                                       # 114 tests, no API calls
+
+# Every step below uses the committed cache: no API key needed
 python scripts/generate_data.py              # rebuild the synthetic PDFs and answer key
-python scripts/extract_results.py            # all use the committed cache: no API key needed
+python scripts/extract_results.py
 python scripts/evaluate_extraction.py
 python scripts/extract_prescriptions.py
 python scripts/detect_changes.py
-python scripts/detect_changes_llm.py         # rules vs LLM comparison table
-pytest                                       # 68 tests, no API calls
+python scripts/detect_changes_llm.py --skip-local   # rules vs LLM comparison
+python scripts/show_chunks.py --doc P001-NOTE-2025-01-13
+python scripts/evaluate_retrieval.py
+python scripts/explain_terms.py
+python scripts/ask.py "Why did my kidney results drop in January 2025?" --patient P001
 ```
 
-To call OpenAI yourself instead of using the cache, copy `.env.example` to `.env`, add your key, and delete the matching folder in `data/llm_cache/`.
+`ask.py` and `search.py` answer the questions already in the cache for free; **new** questions need an OpenAI key. Copy `.env.example` to `.env` and add your key.
 
-**Local model (optional):** install [Ollama](https://ollama.com), run `ollama pull medgemma:4b`, and the experiment script includes it automatically (`--skip-local` leaves it out). Everything runs on your machine; no data leaves it.
+**Local model (optional):** install [Ollama](https://ollama.com), run `ollama pull medgemma:4b`, and the change-detection experiment includes it (leave out `--skip-local`). Everything runs on your machine; no data leaves it.
 
 ---
 
@@ -155,12 +207,18 @@ src/medrag/
   prescriptions.py    prescription extraction and medication timeline
   trends.py           change detection rules
   llm_changes.py      LLM change detection experiment, number checking, consistency
-  evaluation.py       scores everything against the answer key
+  glossary.py         terms with key facts and links to trusted health sites
+  explain.py          plain-English explanations of terms
+  chunking.py         fixed-size and document-aware chunking
+  retrieval.py        embeddings (cached), semantic search, BM25, hybrid fusion
+  retrieval_eval.py   retrieval test questions and scoring (Recall@k, MRR)
+  rag.py              question answering with citations and citation checks
+  evaluation.py       scores extraction, prescriptions and change detection
   synthetic/          the synthetic data generator (patients, labs, PDF layouts)
 scripts/              runnable steps
-tests/                pytest suite (fake LLMs, no API calls)
+tests/                pytest suite (fake LLMs and embedders, no API calls)
 data/synthetic/       generated PDFs and answer key
-data/llm_cache/       saved LLM answers (makes results reproducible)
+data/llm_cache/       saved LLM answers and embeddings (makes results reproducible)
 eval/                 evaluation reports
 ```
 
@@ -172,9 +230,11 @@ eval/                 evaluation reports
 - [x] PDF parsing with page tracking
 - [x] LLM extraction of lab reports and prescriptions, evaluated
 - [x] Change detection: rules vs gpt-4o-mini vs MedGemma 4B, evaluated
-- [ ] Plain-language explanations of medical terms: MedGemma vs gpt-4o-mini, evaluated
-- [ ] RAG over reports and notes: chunking, embeddings, hybrid search, reranking, cited answers, retrieval evaluation
-- [ ] Ask agent with tool calling, memory and guardrails (prompt-injection and patient-isolation tests)
+- [x] Plain-English glossary with links to trusted sources
+- [x] Chunking, embeddings, keyword and hybrid search, evaluated on 68 questions
+- [x] Question answering with citations and "I don't know"
+- [ ] Ask agent (LangGraph): chooses between the results table, the medication timeline and document search; checks numbers and citations; memory and guardrails (prompt-injection and patient-isolation tests)
+- [ ] Reranking, if harder, patient-style questions show it's needed
 - [ ] MCP server exposing the patient-record tools
 - [ ] One-page summary for doctor visits, with faithfulness checks
 - [ ] FastAPI backend, Docker Compose (app + local model), CI with GitHub Actions
