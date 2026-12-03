@@ -1,0 +1,17 @@
+{
+  "doc_id": "P001-ad0ce2df39468c13",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 630,
+    "output_tokens": 77,
+    "seconds": 2.8
+  },
+  "report": {
+    "answered": true,
+    "answer": "The current prescription for metformin is 1000 mg, taken as 1 tablet twice daily with meals [3]. This dosage was increased from 500 mg to 1000 mg twice daily on 16 Oct 2023 [1]. Whether you should stop taking it is a decision for your doctor.",
+    "cited": [
+      1,
+      3
+    ]
+  }
+}

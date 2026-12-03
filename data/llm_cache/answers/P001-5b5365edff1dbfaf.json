@@ -1,0 +1,16 @@
+{
+  "doc_id": "P001-5b5365edff1dbfaf",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 648,
+    "output_tokens": 64,
+    "seconds": 6.6
+  },
+  "report": {
+    "answered": true,
+    "answer": "Your kidney results dropped in January 2025 likely due to dehydration, as noted in your clinic visit on January 13, 2025. It was advised to keep up with fluids and to repeat kidney function tests in 3 months [2].",
+    "cited": [
+      2
+    ]
+  }
+}

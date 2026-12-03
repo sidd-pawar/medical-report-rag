@@ -1,0 +1,14 @@
+{
+  "doc_id": "P001-45d7283c42648d37",
+  "model": "gpt-4o-mini",
+  "usage": {
+    "input_tokens": 630,
+    "output_tokens": 19,
+    "seconds": 2.1
+  },
+  "report": {
+    "answered": false,
+    "answer": "The documents don't contain this information.",
+    "cited": []
+  }
+}
