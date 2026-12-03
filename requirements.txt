@@ -5,3 +5,4 @@ pypdf
 reportlab
 pytest
 ollama
+numpy
